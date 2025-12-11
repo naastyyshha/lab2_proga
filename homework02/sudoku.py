@@ -83,6 +83,23 @@ def find_empty_positions(grid):
                 return (row, col)
     return None
 
+def find_possible_values(grid, pos):
+    """ Вернуть множество всех возможных значения для указанной позиции
+    >>> grid = read_sudoku('puzzle1.txt')
+    >>> values = find_possible_values(grid, (0,2))
+    >>> set(values) == {'1', '2', '4'}
+    True
+    >>> values = find_possible_values(grid, (4,7))
+    >>> set(values) == {'2', '5', '9'}
+    True
+    """
+    all_digits = set('123456789')
+    row_values = set(get_row(grid, pos))
+    col_values = set(get_col(grid, pos))
+    block_values = set(get_block(grid, pos))
+    used_values = row_values | col_values | block_values
+    return all_digits - used_values
+
 
 def solve(grid):
     """ Решение пазла, заданного в grid
