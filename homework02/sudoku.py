@@ -1,3 +1,7 @@
+from copy import deepcopy
+import random
+
+
 def read_sudoku(filename):
     """ Прочитать Судоку из указанного файла """
     digits = [c for c in open(filename).read() if c in '123456789.']
@@ -136,4 +140,85 @@ def solve(grid):
             return result
         grid[pos[0]][pos[1]] = '.'
     return None
+
+def check_solution(solution):
+    """ Если решение solution верно, то вернуть True, в противном случае False """
+    all_digits = set('123456789')
+
+    # Проверка строк
+    for row in solution:
+        if set(row) != all_digits:
+            return False
+
+    # Проверка столбцов
+    for col in range(9):
+        if set(get_col(solution, (0, col))) != all_digits:
+            return False
+
+    # Проверка блоков
+    for r in range(0, 9, 3):
+        for c in range(0, 9, 3):
+            if set(get_block(solution, (r, c))) != all_digits:
+                return False
+
+    return True
+
+
+def generate_sudoku(N):
+    """ Генерация судоку заполненного на N элементов
+    >>> grid = generate_sudoku(40)
+    >>> sum(1 for row in grid for e in row if e == '.')
+    41
+    >>> solution = solve(grid)
+    >>> check_solution(solution)
+    True
+    >>> grid = generate_sudoku(1000)
+    >>> sum(1 for row in grid for e in row if e == '.')
+    0
+    >>> solution = solve(grid)
+    >>> check_solution(solution)
+    True
+    >>> grid = generate_sudoku(0)
+    >>> sum(1 for row in grid for e in row if e == '.')
+    81
+    >>> solution = solve(grid)
+    >>> check_solution(solution)
+    True
+    """
+    empty_grid = [['.' for _ in range(9)] for _ in range(9)]
+    solved = solve(deepcopy(empty_grid))
+
+    if solved is None:
+        # Базовое валидное решение
+        solved = [
+            ['5','3','4','6','7','8','9','1','2'],
+            ['6','7','2','1','9','5','3','4','8'],
+            ['1','9','8','3','4','2','5','6','7'],
+            ['8','5','9','7','6','1','4','2','3'],
+            ['4','2','6','8','5','3','7','9','1'],
+            ['7','1','3','9','2','4','8','5','6'],
+            ['9','6','1','5','3','7','2','8','4'],
+            ['2','8','7','4','1','9','6','3','5'],
+            ['3','4','5','2','8','6','1','7','9']
+        ]
+
+    grid = deepcopy(solved)
+
+    # Определяем, сколько клеток нужно оставить
+    N = min(max(N, 0), 81)
+
+    # Получаем список всех позиций и перемешиваем
+    positions = [(i, j) for i in range(9) for j in range(9)]
+    random.shuffle(positions)
+
+    # Удаляем (81 - N) клеток
+    to_remove = 81 - N
+    for i in range(to_remove):
+        row, col = positions[i]
+        grid[row][col] = '.'
+
+    return grid
+
+
+
 
